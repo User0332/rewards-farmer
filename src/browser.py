@@ -17,8 +17,6 @@ from selenium.common.exceptions import NoSuchDriverException, WebDriverException
 import accounts
 import log_utils
 
-HEADLESS = os.environ.get("REWARDS_HEADLESS", "").strip().lower() in ("1", "true", "yes")
-
 logger = logging.getLogger(__name__)
 
 # Matched in order against the driver's message, lowercased. selenium reports
@@ -62,7 +60,12 @@ def _macos_app_executable(bundle: Path) -> Path | None:
 		return None
 
 
-def build_options(account: accounts.Account) -> webdriver.EdgeOptions:
+def headless_enabled() -> bool:
+	return os.environ.get("REWARDS_HEADLESS", "").strip().lower() in ("1", "true", "yes")
+
+
+def build_options(account: accounts.Account, *, headless: bool | None = None) -> webdriver.EdgeOptions:
+	headless = headless_enabled() if headless is None else headless
 	options = webdriver.EdgeOptions()
 
 	options.add_experimental_option("excludeSwitches", ["enable-automation"])
@@ -83,7 +86,7 @@ def build_options(account: accounts.Account) -> webdriver.EdgeOptions:
 				binary = str(executable)
 		options.binary_location = binary
 
-	if HEADLESS:
+	if headless:
 		# A container has no display. The window size is set explicitly because
 		# the pointer code works in viewport coordinates, and the default
 		# headless window is small enough to put cards out of reach.
