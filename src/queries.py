@@ -58,11 +58,14 @@ KNOWN_TASKS = {
 	"search on bing to explore cruise deals and destinations": "cruise deals",
 	"search on bing to explore deals on new and used cars": "new and used cars for sale",
 	"search on bing for tools, tips, and deals on home upgrades": "home improvement tools and tips",
+	"search on bing to find tickets for concerts near you": "concert tickets",
+	"search on bing to book rental cars for your next adventure": "rental cars",
+	"search on bing to compare internet plans in your area": "best internet plans",
+	"search on bing to find credit cards with top rewards and rates": "best credit cards with rewards",
+	"search on bing for your next beauty, haircare, or fragrance product": "best beauty products",
 	"search on bing for a restaurant near you": "restaurants near me", # needs manual testing
 	"search using bing to translate any word you want": "translate hello to spanish", # needs manual testing
-	"search on bing for your next beauty, haircare, or fragrance product.": "best beauty products", # needs manual testing
 	"search on bing to find cell phone plans that fit your lifestyle": "best cell phone plans", # needs manual testing
-	"search on bing to compare internet plans in your area": "best internet plans", # needs manual testing
 }
 
 
