@@ -11,6 +11,8 @@ script was launched from. None of them start a browser.
 
 import logging
 import os
+from pathlib import Path
+import plistlib
 import subprocess
 import sys
 import tempfile
@@ -147,11 +149,12 @@ class TestDriverEnvironment(EnvTestCase):
 		super().setUp()
 
 		self.seen = {}
+		self.driver = object()
 
 		def edge(options=None, service=None):
 			self.seen.update(options=options, service=service)
 
-			return object()
+			return self.driver
 
 		browser.webdriver.Edge = edge
 
@@ -173,6 +176,49 @@ class TestDriverEnvironment(EnvTestCase):
 		self.assertEqual(self.seen["options"].binary_location, "/opt/edge/msedge")
 		self.assertIn("--verbose", self.seen["service"].service_args)
 		self.assertIn("--log-path=/tmp/msedgedriver.log", self.seen["service"].service_args)
+
+	def test_macos_app_bundle_passes_the_plist_executable_to_selenium(self):
+		root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+		bundle = root / "Microsoft Edge.app"
+		contents = bundle / "Contents"
+		executable = contents / "MacOS" / "Edge Launcher"
+		executable.parent.mkdir(parents=True)
+		executable.touch()
+		info = {"CFBundleExecutable": executable.name}
+		driver_path = str(root / "msedgedriver")
+		account = accounts.Account("test", str(root / "Edge Data"), "Profile 2")
+		env = {
+			"EDGE_BINARY": str(bundle),
+			"MSEDGEDRIVER_PATH": driver_path,
+			"REWARDS_HEADLESS": "true",
+		}
+
+		for plist_format in (plistlib.FMT_XML, plistlib.FMT_BINARY):
+			with self.subTest(format=plist_format):
+				(contents / "Info.plist").write_bytes(plistlib.dumps(info, fmt=plist_format))
+				with mock.patch.object(sys, "platform", "darwin"), mock.patch.dict(os.environ, env):
+					driver = browser.start_driver(account)
+
+				self.assertIs(driver, self.driver)
+				options = self.seen["options"].to_capabilities()["ms:edgeOptions"]
+				self.assertEqual(options["binary"], str(executable))
+				self.assertIn(f"--user-data-dir={account.user_data_dir}", options["args"])
+				self.assertIn("--profile-directory=Profile 2", options["args"])
+				self.assertIn("--accept-lang=en-US", options["args"])
+				self.assertIn("--headless=new", options["args"])
+				self.assertEqual(self.seen["service"].path, driver_path)
+
+	def test_macos_app_bundle_without_its_executable_passes_through(self):
+		root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+		bundle = root / "Microsoft Edge.app"
+		contents = bundle / "Contents"
+		contents.mkdir(parents=True)
+		(contents / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": "Missing Edge"}))
+
+		with mock.patch.object(sys, "platform", "darwin"), mock.patch.dict(os.environ, {"EDGE_BINARY": str(bundle)}):
+			browser.start_driver(ACCOUNT)
+
+		self.assertEqual(self.seen["options"].binary_location, str(bundle))
 
 	def test_the_account_profile_is_passed(self):
 		browser.start_driver(ACCOUNT)
