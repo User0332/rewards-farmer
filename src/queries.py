@@ -63,9 +63,12 @@ KNOWN_TASKS = {
 	"search on bing to compare internet plans in your area": "best internet plans",
 	"search on bing to find credit cards with top rewards and rates": "best credit cards with rewards",
 	"search on bing for your next beauty, haircare, or fragrance product": "best beauty products",
-	"search on bing for a restaurant near you": "restaurants near me", # needs manual testing
-	"search using bing to translate any word you want": "translate hello to spanish", # needs manual testing
+	"search on bing for a restaurant near you": "restaurants near me",
+	"search using bing to translate any word you want": "translate hello to spanish",
 	"search on bing to find cell phone plans that fit your lifestyle": "best cell phone plans", # needs manual testing
+	"search on bing for toys, food, and gear for your furry friend": "best dog toys",
+	"search on bing for the upcoming weather": "weather forecast for tomorrow",
+	"search on bing to find stunning jewelry for any occasion": "jewelry", # needs manual testing
 }
 
 
