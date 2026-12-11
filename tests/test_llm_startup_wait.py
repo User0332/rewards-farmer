@@ -121,6 +121,25 @@ class LocalStartupWaitTests(unittest.TestCase):
 		self.assertEqual(retries, llm_utils.MAX_LOCAL_STARTUP_RETRIES)
 		self.assertEqual(delay, llm_utils.DEFAULT_LOCAL_STARTUP_RETRY_SECONDS)
 
+	def test_negative_and_non_finite_retry_settings_fall_back_to_the_defaults(self):
+		cases = [
+			("-2", "-1", llm_utils.MAX_LOCAL_STARTUP_RETRIES, llm_utils.DEFAULT_LOCAL_STARTUP_RETRY_SECONDS),
+			("3", "inf", 3, llm_utils.DEFAULT_LOCAL_STARTUP_RETRY_SECONDS),
+			("3", "nan", 3, llm_utils.DEFAULT_LOCAL_STARTUP_RETRY_SECONDS),
+			("-1", "5", llm_utils.MAX_LOCAL_STARTUP_RETRIES, 5.0),
+			("0", "0", 0, 0.0),
+		]
+
+		for retries_value, seconds_value, expected_retries, expected_delay in cases:
+			with self.subTest(retries=retries_value, seconds=seconds_value):
+				os.environ["LLM_STARTUP_RETRIES"] = retries_value
+				os.environ["LLM_STARTUP_RETRY_SECONDS"] = seconds_value
+
+				self.assertEqual(
+					llm_utils._get_startup_retry_settings(),
+					(expected_retries, expected_delay),
+				)
+
 	def test_a_remote_provider_is_never_waited_for(self):
 		os.environ.update(
 			LLM_PROVIDER="openrouter",
